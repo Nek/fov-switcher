@@ -34,7 +34,24 @@ The reproducible packaging script creates an ad-hoc-signed local app at:
 dist/FoV Switcher.app
 ```
 
-The original icon artwork lives at `Resources/FoVSwitcher.svg`. During packaging, the build script renders it at the standard macOS icon sizes, packages the PNGs as `FoVSwitcher.icns`, and bundles that file into the app. ImageMagick is used when available; macOS Quick Look is the dependency-free SVG renderer fallback. The small Swift ICNS packer avoids a macOS 26 `iconutil` writer regression.
+The original icon artwork lives at `Resources/FoVSwitcher.svg`. During packaging, the build script uses macOS Quick Look to render a 1024-pixel master, creates the standard icon sizes with `sips`, packages them with Apple's `iconutil`, and bundles the resulting `FoVSwitcher.icns`. Local and automated release builds use the same Apple icon pipeline.
+
+Optional `APP_VERSION` and `APP_BUILD_NUMBER` environment variables replace the corresponding values in the packaged app without modifying the source plist:
+
+```sh
+APP_VERSION=1.0.0 APP_BUILD_NUMBER=1 ./scripts/build-app.sh
+```
+
+## Releases
+
+Pushing a version tag such as `v1.0.0` runs the release workflow on the pinned Apple-silicon `macos-15` runner. It tests and packages the app, creates an ad-hoc-signed ZIP, writes its SHA-256 checksum, and attaches both files to a GitHub Release.
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Because the app is ad-hoc signed rather than Developer ID signed and notarized, macOS may require users to approve its first launch in **System Settings → Privacy & Security**.
 
 The diagnostic executable is built with the package:
 

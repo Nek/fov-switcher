@@ -10,6 +10,9 @@ STAGING_APP="$STAGING_DIR/FoV Switcher.app"
 ICON_SOURCE="$PROJECT_DIR/Resources/FoVSwitcher.svg"
 ICON_MASTER="$STAGING_DIR/FoVSwitcher-1024.png"
 ICONSET_DIR="$STAGING_DIR/FoVSwitcher.iconset"
+ICON_OUTPUT="$STAGING_APP/Contents/Resources/FoVSwitcher.icns"
+APP_VERSION="${APP_VERSION:-}"
+APP_BUILD_NUMBER="${APP_BUILD_NUMBER:-}"
 
 cleanup() {
     rm -rf "$STAGING_DIR"
@@ -36,18 +39,22 @@ mkdir -p "$STAGING_APP/Contents/MacOS" "$STAGING_APP/Contents/Resources"
 install -m 755 "$BIN_DIR/FoVSwitcher" "$STAGING_APP/Contents/MacOS/FoVSwitcher"
 install -m 644 "$PROJECT_DIR/Resources/Info.plist" "$STAGING_APP/Contents/Info.plist"
 
-if command -v magick >/dev/null 2>&1; then
-    magick -background none "$ICON_SOURCE" -resize 1024x1024 \
-        -depth 8 -define png:color-type=6 "$ICON_MASTER"
-elif command -v qlmanage >/dev/null 2>&1; then
-    QUICKLOOK_DIR="$STAGING_DIR/quicklook"
-    mkdir -p "$QUICKLOOK_DIR"
-    qlmanage -t -s 1024 -o "$QUICKLOOK_DIR" "$ICON_SOURCE" >/dev/null
-    install -m 644 "$QUICKLOOK_DIR/FoVSwitcher.svg.png" "$ICON_MASTER"
-else
-    echo "Building the icon requires ImageMagick or macOS Quick Look." >&2
-    exit 1
+if [[ -n "$APP_VERSION" ]]; then
+    /usr/libexec/PlistBuddy -c \
+        "Set :CFBundleShortVersionString $APP_VERSION" \
+        "$STAGING_APP/Contents/Info.plist"
 fi
+
+if [[ -n "$APP_BUILD_NUMBER" ]]; then
+    /usr/libexec/PlistBuddy -c \
+        "Set :CFBundleVersion $APP_BUILD_NUMBER" \
+        "$STAGING_APP/Contents/Info.plist"
+fi
+
+QUICKLOOK_DIR="$STAGING_DIR/quicklook"
+mkdir -p "$QUICKLOOK_DIR"
+qlmanage -t -s 1024 -o "$QUICKLOOK_DIR" "$ICON_SOURCE" >/dev/null
+install -m 644 "$QUICKLOOK_DIR/FoVSwitcher.svg.png" "$ICON_MASTER"
 
 mkdir -p "$ICONSET_DIR"
 while read -r output_name pixel_size; do
@@ -66,8 +73,7 @@ icon_512x512.png 512
 icon_512x512@2x.png 1024
 ICON_SIZES
 
-swift "$PROJECT_DIR/scripts/make-icns.swift" "$ICONSET_DIR" \
-    "$STAGING_APP/Contents/Resources/FoVSwitcher.icns"
+iconutil --convert icns --output "$ICON_OUTPUT" "$ICONSET_DIR"
 
 codesign --force --sign - --timestamp=none "$STAGING_APP"
 codesign --verify --deep --strict --verbose=2 "$STAGING_APP"

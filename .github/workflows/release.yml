@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build macOS release
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Validate tag
+        id: version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid release tag: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          echo "number=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Run tests
+        run: swift test
+
+      - name: Build app
+        env:
+          APP_VERSION: ${{ steps.version.outputs.number }}
+          APP_BUILD_NUMBER: ${{ github.run_number }}
+        run: ./scripts/build-app.sh
+
+      - name: Package release
+        id: package
+        shell: bash
+        run: |
+          archive="FoV-Switcher-${{ steps.version.outputs.number }}-macOS-arm64.zip"
+          checksum="$archive.sha256"
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/FoV Switcher.app" "dist/$archive"
+          (cd dist && shasum -a 256 "$archive" > "$checksum")
+          echo "archive=dist/$archive" >> "$GITHUB_OUTPUT"
+          echo "checksum=dist/$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Verify packaged app
+        shell: bash
+        run: |
+          verify_dir="$(mktemp -d)"
+          ditto -x -k "${{ steps.package.outputs.archive }}" "$verify_dir"
+          codesign --verify --deep --strict --verbose=2 \
+            "$verify_dir/FoV Switcher.app"
+          packaged_version="$(/usr/libexec/PlistBuddy -c \
+            'Print :CFBundleShortVersionString' \
+            "$verify_dir/FoV Switcher.app/Contents/Info.plist")"
+          test "$packaged_version" = "${{ steps.version.outputs.number }}"
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "${{ steps.package.outputs.archive }}" \
+            "${{ steps.package.outputs.checksum }}" \
+            --title "FoV Switcher ${{ steps.version.outputs.number }}" \
+            --generate-notes
