@@ -2,47 +2,96 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
 jobs:
   release:
-    name: Build macOS release
+    name: Release current app version
     runs-on: macos-15
     timeout-minutes: 20
 
     steps:
-      - name: Check out source
+      - name: Check out source and tags
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
-      - name: Validate tag
+      - name: Read and validate app version
         id: version
         shell: bash
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Invalid release tag: $GITHUB_REF_NAME" >&2
+          version="$(/usr/libexec/PlistBuddy -c \
+            'Print :CFBundleShortVersionString' Resources/Info.plist)"
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Invalid CFBundleShortVersionString: $version" >&2
+            echo "Expected canonical Major.Minor.Patch without leading zeros." >&2
             exit 1
           fi
           echo "number=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this version is already released
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          error_file="$(mktemp)"
+          if gh api \
+            "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+            >/dev/null 2>"$error_file"; then
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            echo "$RELEASE_TAG already exists; nothing to publish."
+          elif grep -q '(HTTP 404)' "$error_file"; then
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            cat "$error_file" >&2
+            exit 1
+          fi
+
+      - name: Verify an existing tag targets this commit
+        if: steps.existing.outputs.release != 'true'
+        env:
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/$RELEASE_TAG" >/dev/null; then
+            tag_commit="$(git rev-list -n 1 "$RELEASE_TAG")"
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "$RELEASE_TAG already targets $tag_commit, not $GITHUB_SHA." >&2
+              exit 1
+            fi
+          fi
 
       - name: Run tests
+        if: steps.existing.outputs.release != 'true'
         run: swift test
 
       - name: Build app
+        if: steps.existing.outputs.release != 'true'
         env:
           APP_VERSION: ${{ steps.version.outputs.number }}
           APP_BUILD_NUMBER: ${{ github.run_number }}
         run: ./scripts/build-app.sh
 
       - name: Package release
+        if: steps.existing.outputs.release != 'true'
         id: package
+        env:
+          APP_VERSION: ${{ steps.version.outputs.number }}
         shell: bash
         run: |
-          archive="FoV-Switcher-${{ steps.version.outputs.number }}-macOS-arm64.zip"
+          archive="FoV-Switcher-${APP_VERSION}-macOS-arm64.zip"
           checksum="$archive.sha256"
           ditto -c -k --sequesterRsrc --keepParent \
             "dist/FoV Switcher.app" "dist/$archive"
@@ -51,23 +100,43 @@ jobs:
           echo "checksum=dist/$checksum" >> "$GITHUB_OUTPUT"
 
       - name: Verify packaged app
+        if: steps.existing.outputs.release != 'true'
+        env:
+          APP_VERSION: ${{ steps.version.outputs.number }}
+          APP_BUILD_NUMBER: ${{ github.run_number }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
         shell: bash
         run: |
           verify_dir="$(mktemp -d)"
-          ditto -x -k "${{ steps.package.outputs.archive }}" "$verify_dir"
-          codesign --verify --deep --strict --verbose=2 \
-            "$verify_dir/FoV Switcher.app"
-          packaged_version="$(/usr/libexec/PlistBuddy -c \
-            'Print :CFBundleShortVersionString' \
-            "$verify_dir/FoV Switcher.app/Contents/Info.plist")"
-          test "$packaged_version" = "${{ steps.version.outputs.number }}"
+          ditto -x -k "$ARCHIVE" "$verify_dir"
+          app="$verify_dir/FoV Switcher.app"
+          info="$app/Contents/Info.plist"
 
-      - name: Create GitHub Release
+          codesign --verify --deep --strict --verbose=2 "$app"
+          test "$(/usr/libexec/PlistBuddy -c \
+            'Print :CFBundleShortVersionString' "$info")" = "$APP_VERSION"
+          test "$(/usr/libexec/PlistBuddy -c \
+            'Print :CFBundleVersion' "$info")" = "$APP_BUILD_NUMBER"
+          test "$(/usr/libexec/PlistBuddy -c \
+            'Print :CFBundleIdentifier' "$info")" = \
+            "com.nikdudnik.fov-switcher"
+          file "$app/Contents/MacOS/FoVSwitcher" | grep -q \
+            'Mach-O 64-bit executable arm64'
+          (cd dist && shasum -a 256 -c "$(basename "$CHECKSUM")")
+
+      - name: Create GitHub Release and version tag
+        if: steps.existing.outputs.release != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          APP_VERSION: ${{ steps.version.outputs.number }}
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+          CHECKSUM: ${{ steps.package.outputs.checksum }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
-            "${{ steps.package.outputs.archive }}" \
-            "${{ steps.package.outputs.checksum }}" \
-            --title "FoV Switcher ${{ steps.version.outputs.number }}" \
+          gh release create "$RELEASE_TAG" \
+            "$ARCHIVE" \
+            "$CHECKSUM" \
+            --target "$GITHUB_SHA" \
+            --title "FoV Switcher $APP_VERSION" \
             --generate-notes

@@ -36,7 +36,7 @@ dist/FoV Switcher.app
 
 The original icon artwork lives at `Resources/FoVSwitcher.svg`. Its background is an opaque, full-bleed square; macOS applies the final icon mask. During packaging, the build script uses macOS Quick Look to render a 1024-pixel master, creates the standard icon sizes with `sips`, packages them with Apple's `iconutil`, and bundles the resulting `FoVSwitcher.icns`. Local and automated release builds use the same Apple icon pipeline.
 
-Optional `APP_VERSION` and `APP_BUILD_NUMBER` environment variables replace the corresponding values in the packaged app without modifying the source plist:
+The app's release version comes from `CFBundleShortVersionString` in `Resources/Info.plist`. It uses Apple's canonical `Major.Minor.Patch` format without leading zeros. Local builds use the source plist's build number; optional `APP_VERSION` and `APP_BUILD_NUMBER` environment variables replace the corresponding values in the packaged app without modifying the source plist:
 
 ```sh
 APP_VERSION=1.0.0 APP_BUILD_NUMBER=1 ./scripts/build-app.sh
@@ -44,12 +44,15 @@ APP_VERSION=1.0.0 APP_BUILD_NUMBER=1 ./scripts/build-app.sh
 
 ## Releases
 
-Pushing a version tag such as `v1.0.0` runs the release workflow on the pinned Apple-silicon `macos-15` runner. It tests and packages the app, creates an ad-hoc-signed ZIP, writes its SHA-256 checksum, and attaches both files to a GitHub Release.
+The first push of this repository's `main` branch to GitHub automatically builds and publishes the current version. For version `1.0.0`, the workflow creates tag `v1.0.0` and a matching GitHub Release. Later pushes do nothing when that release already exists.
+
+To publish a subsequent release, update `CFBundleShortVersionString` in `Resources/Info.plist` to the next `Major.Minor.Patch` value, commit it, and push `main`. Do not create the tag manually. GitHub's monotonically increasing workflow run number is used as the release build's internal `CFBundleVersion`.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git push -u origin main
 ```
+
+The release workflow is pinned to the Apple-silicon `macos-15` runner. Before publishing, it runs the tests, builds the app and icon, verifies the version, build number, bundle identifier, ARM64 architecture, ad-hoc signature, ZIP, and SHA-256 checksum. It attaches both the ZIP and checksum to the GitHub Release. The workflow can also be started manually from GitHub's **Actions** tab.
 
 Because the app is ad-hoc signed rather than Developer ID signed and notarized, macOS may require users to approve its first launch in **System Settings → Privacy & Security**.
 

@@ -5,14 +5,29 @@ PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$PROJECT_DIR/.build"
 DIST_DIR="$PROJECT_DIR/dist"
 DIST_APP="$DIST_DIR/FoV Switcher.app"
+ICON_SOURCE="$PROJECT_DIR/Resources/FoVSwitcher.svg"
+SOURCE_APP_VERSION="$(/usr/libexec/PlistBuddy -c \
+    'Print :CFBundleShortVersionString' "$PROJECT_DIR/Resources/Info.plist")"
+SOURCE_BUILD_NUMBER="$(/usr/libexec/PlistBuddy -c \
+    'Print :CFBundleVersion' "$PROJECT_DIR/Resources/Info.plist")"
+APP_VERSION="${APP_VERSION:-$SOURCE_APP_VERSION}"
+APP_BUILD_NUMBER="${APP_BUILD_NUMBER:-$SOURCE_BUILD_NUMBER}"
+
+if [[ ! "$APP_VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+    echo "Invalid app version '$APP_VERSION'; expected canonical Major.Minor.Patch." >&2
+    exit 1
+fi
+
+if [[ ! "$APP_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Invalid build number '$APP_BUILD_NUMBER'; expected a positive integer." >&2
+    exit 1
+fi
+
 STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fov-switcher-build.XXXXXX")"
 STAGING_APP="$STAGING_DIR/FoV Switcher.app"
-ICON_SOURCE="$PROJECT_DIR/Resources/FoVSwitcher.svg"
 ICON_MASTER="$STAGING_DIR/FoVSwitcher-1024.png"
 ICONSET_DIR="$STAGING_DIR/FoVSwitcher.iconset"
 ICON_OUTPUT="$STAGING_APP/Contents/Resources/FoVSwitcher.icns"
-APP_VERSION="${APP_VERSION:-}"
-APP_BUILD_NUMBER="${APP_BUILD_NUMBER:-}"
 
 cleanup() {
     rm -rf "$STAGING_DIR"
@@ -39,17 +54,12 @@ mkdir -p "$STAGING_APP/Contents/MacOS" "$STAGING_APP/Contents/Resources"
 install -m 755 "$BIN_DIR/FoVSwitcher" "$STAGING_APP/Contents/MacOS/FoVSwitcher"
 install -m 644 "$PROJECT_DIR/Resources/Info.plist" "$STAGING_APP/Contents/Info.plist"
 
-if [[ -n "$APP_VERSION" ]]; then
-    /usr/libexec/PlistBuddy -c \
-        "Set :CFBundleShortVersionString $APP_VERSION" \
-        "$STAGING_APP/Contents/Info.plist"
-fi
-
-if [[ -n "$APP_BUILD_NUMBER" ]]; then
-    /usr/libexec/PlistBuddy -c \
-        "Set :CFBundleVersion $APP_BUILD_NUMBER" \
-        "$STAGING_APP/Contents/Info.plist"
-fi
+/usr/libexec/PlistBuddy -c \
+    "Set :CFBundleShortVersionString $APP_VERSION" \
+    "$STAGING_APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c \
+    "Set :CFBundleVersion $APP_BUILD_NUMBER" \
+    "$STAGING_APP/Contents/Info.plist"
 
 QUICKLOOK_DIR="$STAGING_DIR/quicklook"
 mkdir -p "$QUICKLOOK_DIR"
