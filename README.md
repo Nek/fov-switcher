@@ -34,6 +34,8 @@ The reproducible packaging script creates an ad-hoc-signed local app at:
 dist/FoV Switcher.app
 ```
 
+The original icon artwork lives at `Resources/FoVSwitcher.svg`. During packaging, the build script renders it at the standard macOS icon sizes, packages the PNGs as `FoVSwitcher.icns`, and bundles that file into the app. ImageMagick is used when available; macOS Quick Look is the dependency-free SVG renderer fallback. The small Swift ICNS packer avoids a macOS 26 `iconutil` writer regression.
+
 The diagnostic executable is built with the package:
 
 ```sh

@@ -8,6 +8,8 @@
     <string>FoVSwitcher</string>
     <key>CFBundleIdentifier</key>
     <string>com.nikdudnik.fov-switcher</string>
+    <key>CFBundleIconFile</key>
+    <string>FoVSwitcher.icns</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
