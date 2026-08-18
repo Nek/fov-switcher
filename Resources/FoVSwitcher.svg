@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">FoV Switcher app icon</title>
-  <desc id="desc">A large blue iris centered on a violet rounded square.</desc>
-  <rect x="74" y="86" width="876" height="874" rx="202" fill="#29166E" fill-opacity="0.48"/>
-  <rect x="64" y="64" width="896" height="896" rx="210" fill="#6048E8"/>
+  <desc id="desc">A large blue iris centered on a full-bleed violet background.</desc>
+  <rect width="1024" height="1024" fill="#6048E8"/>
 
   <g>
     <circle cx="512" cy="528" r="320" fill="#281478" fill-opacity="0.42"/>

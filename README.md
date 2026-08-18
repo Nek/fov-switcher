@@ -34,7 +34,7 @@ The reproducible packaging script creates an ad-hoc-signed local app at:
 dist/FoV Switcher.app
 ```
 
-The original icon artwork lives at `Resources/FoVSwitcher.svg`. During packaging, the build script uses macOS Quick Look to render a 1024-pixel master, creates the standard icon sizes with `sips`, packages them with Apple's `iconutil`, and bundles the resulting `FoVSwitcher.icns`. Local and automated release builds use the same Apple icon pipeline.
+The original icon artwork lives at `Resources/FoVSwitcher.svg`. Its background is an opaque, full-bleed square; macOS applies the final icon mask. During packaging, the build script uses macOS Quick Look to render a 1024-pixel master, creates the standard icon sizes with `sips`, packages them with Apple's `iconutil`, and bundles the resulting `FoVSwitcher.icns`. Local and automated release builds use the same Apple icon pipeline.
 
 Optional `APP_VERSION` and `APP_BUILD_NUMBER` environment variables replace the corresponding values in the packaged app without modifying the source plist:
 
