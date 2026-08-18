@@ -1,8 +1,10 @@
-# Brio FoV
+# FoV Switcher
 
-Brio FoV is a tiny native SwiftUI macOS utility with exactly three camera controls: `90°`, `78°`, and `65°`.
+FoV Switcher is a tiny native SwiftUI macOS utility with exactly three camera controls: `90°`, `78°`, and `65°`.
 
-It supports the Logitech Brio 4K Stream Edition at USB ID `046d:086b`. The older `046d:085e` BRIO is deliberately not treated as protocol-compatible.
+It works with the Logitech BRIO 4K Stream Edition at USB ID `046d:086b`. The older `046d:085e` BRIO is deliberately not treated as protocol-compatible.
+
+FoV Switcher is an unofficial utility and is not affiliated with or endorsed by Logitech.
 
 ## What it does
 
@@ -29,25 +31,27 @@ swift test
 The reproducible packaging script creates an ad-hoc-signed local app at:
 
 ```text
-dist/Brio FoV.app
+dist/FoV Switcher.app
 ```
 
 The diagnostic executable is built with the package:
 
 ```sh
-swift run brio-fov-probe list
-swift run brio-fov-probe snapshot
-swift run brio-fov-probe get
-swift run brio-fov-probe set 78
-swift run brio-fov-probe zoom
+swift run fov-switcher-probe list
+swift run fov-switcher-probe snapshot
+swift run fov-switcher-probe get
+swift run fov-switcher-probe set 78
+swift run fov-switcher-probe zoom
 ```
 
 ## Design
 
-- `BrioFoV` is the closed value set.
+- `BrioFoV` is the closed hardware value set.
 - `BrioDeviceProfile` contains the verified USB and extension-unit mapping.
 - `FoVTransport` is the discovery/read/write boundary.
 - `IOKitFoVTransport` talks directly to only the UVC control interface and verifies writes by reading the camera.
 - `FoVController` owns UI state and is unit-tested with a fake transport.
 
 The app polls the small control interface once per second while its window is open so reconnects are reflected without installing a background component.
+
+Logitech and BRIO are trademarks or registered trademarks of Logitech Europe S.A. and/or its affiliates in the United States and other countries.

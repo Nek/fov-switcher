@@ -3,33 +3,33 @@
 import PackageDescription
 
 let package = Package(
-    name: "BrioFoV",
+    name: "FoVSwitcher",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .library(name: "BrioControl", targets: ["BrioControl"]),
-        .executable(name: "brio-fov-probe", targets: ["BrioFoVProbe"]),
-        .executable(name: "BrioFoV", targets: ["BrioFoVApp"])
+        .library(name: "FoVSwitcherCore", targets: ["FoVSwitcherCore"]),
+        .executable(name: "fov-switcher-probe", targets: ["FoVSwitcherProbe"]),
+        .executable(name: "FoVSwitcher", targets: ["FoVSwitcherApp"])
     ],
     targets: [
         .target(
-            name: "BrioControl",
+            name: "FoVSwitcherCore",
             linkerSettings: [
                 .linkedFramework("IOKit")
             ]
         ),
         .executableTarget(
-            name: "BrioFoVProbe",
-            dependencies: ["BrioControl"]
+            name: "FoVSwitcherProbe",
+            dependencies: ["FoVSwitcherCore"]
         ),
         .executableTarget(
-            name: "BrioFoVApp",
-            dependencies: ["BrioControl"]
+            name: "FoVSwitcherApp",
+            dependencies: ["FoVSwitcherCore"]
         ),
         .testTarget(
-            name: "BrioControlTests",
-            dependencies: ["BrioControl"]
+            name: "FoVSwitcherCoreTests",
+            dependencies: ["FoVSwitcherCore"]
         )
     ]
 )

@@ -5,13 +5,13 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>BrioFoV</string>
+    <string>FoVSwitcher</string>
     <key>CFBundleIdentifier</key>
-    <string>dev.nek.brio-fov</string>
+    <string>com.nikdudnik.fov-switcher</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Brio FoV</string>
+    <string>FoV Switcher</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

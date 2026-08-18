@@ -1,6 +1,6 @@
 # Verified BRIO FoV control
 
-This document records the hardware boundary implemented by Brio FoV. It is intentionally limited to the Logitech Brio 4K Stream Edition with USB ID `046d:086b`.
+This document records the hardware boundary implemented by FoV Switcher. It is intentionally limited to the Logitech BRIO 4K Stream Edition with USB ID `046d:086b`.
 
 ## Mapping
 
@@ -33,7 +33,7 @@ Continuous vendor telemetry was excluded from the comparison. The app checks the
 
 ## Independent release-gate evidence
 
-Logi Tune was terminated and its auto-restarting `LogiTuneAgent` launch item was temporarily unloaded. With neither runtime present, `brio-fov-probe` independently performed and read back:
+Logi Tune was terminated and its auto-restarting `LogiTuneAgent` launch item was temporarily unloaded. With neither runtime present, `fov-switcher-probe` independently performed and read back:
 
 ```text
 Set and verified 78°

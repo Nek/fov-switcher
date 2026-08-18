@@ -1,5 +1,5 @@
 import AppKit
-import BrioControl
+import FoVSwitcherCore
 import SwiftUI
 
 private final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -9,19 +9,19 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 @main
-struct BrioFoVApplication: App {
+struct FoVSwitcherApplication: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        WindowGroup("Brio FoV") {
-            BrioFoVView()
+        WindowGroup("FoV Switcher") {
+            FoVSwitcherView()
         }
         .defaultSize(width: 360, height: 190)
         .windowResizability(.contentSize)
     }
 }
 
-private struct BrioFoVView: View {
+private struct FoVSwitcherView: View {
     @StateObject private var controller = FoVController(transport: IOKitFoVTransport())
 
     var body: some View {

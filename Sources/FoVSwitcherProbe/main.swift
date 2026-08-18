@@ -1,15 +1,15 @@
-import BrioControl
+import FoVSwitcherCore
 import Foundation
 
 private func printUsage() {
     print("""
     Usage:
-      brio-fov-probe list
-      brio-fov-probe snapshot
-      brio-fov-probe watch [seconds]
-      brio-fov-probe get
-      brio-fov-probe set 90|78|65
-      brio-fov-probe zoom
+      fov-switcher-probe list
+      fov-switcher-probe snapshot
+      fov-switcher-probe watch [seconds]
+      fov-switcher-probe get
+      fov-switcher-probe set 90|78|65
+      fov-switcher-probe zoom
     """)
 }
 
@@ -126,6 +126,6 @@ do {
         exit(64)
     }
 } catch {
-    fputs("brio-fov-probe: \(error.localizedDescription)\n", stderr)
+    fputs("fov-switcher-probe: \(error.localizedDescription)\n", stderr)
     exit(1)
 }

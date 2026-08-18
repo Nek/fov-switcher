@@ -1,4 +1,4 @@
-@testable import BrioControl
+@testable import FoVSwitcherCore
 import Foundation
 import Testing
 

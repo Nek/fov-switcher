@@ -4,9 +4,9 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 BUILD_DIR="$PROJECT_DIR/.build"
 DIST_DIR="$PROJECT_DIR/dist"
-DIST_APP="$DIST_DIR/Brio FoV.app"
-STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/brio-fov-build.XXXXXX")"
-STAGING_APP="$STAGING_DIR/Brio FoV.app"
+DIST_APP="$DIST_DIR/FoV Switcher.app"
+STAGING_DIR="$(mktemp -d "${TMPDIR:-/tmp}/fov-switcher-build.XXXXXX")"
+STAGING_APP="$STAGING_DIR/FoV Switcher.app"
 
 cleanup() {
     rm -rf "$STAGING_DIR"
@@ -21,7 +21,7 @@ swift build \
     --package-path "$PROJECT_DIR" \
     --disable-sandbox \
     --configuration release \
-    --product BrioFoV
+    --product FoVSwitcher
 
 BIN_DIR="$(swift build \
     --package-path "$PROJECT_DIR" \
@@ -30,14 +30,14 @@ BIN_DIR="$(swift build \
     --show-bin-path)"
 
 mkdir -p "$STAGING_APP/Contents/MacOS" "$STAGING_APP/Contents/Resources"
-install -m 755 "$BIN_DIR/BrioFoV" "$STAGING_APP/Contents/MacOS/BrioFoV"
+install -m 755 "$BIN_DIR/FoVSwitcher" "$STAGING_APP/Contents/MacOS/FoVSwitcher"
 install -m 644 "$PROJECT_DIR/Resources/Info.plist" "$STAGING_APP/Contents/Info.plist"
 
 codesign --force --sign - --timestamp=none "$STAGING_APP"
 codesign --verify --deep --strict --verbose=2 "$STAGING_APP"
 
 mkdir -p "$DIST_DIR"
-if [[ "$DIST_APP" != "$PROJECT_DIR/dist/Brio FoV.app" ]]; then
+if [[ "$DIST_APP" != "$PROJECT_DIR/dist/FoV Switcher.app" ]]; then
     echo "Refusing unexpected output path: $DIST_APP" >&2
     exit 1
 fi
