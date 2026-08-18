@@ -1,21 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">FoV Switcher app icon</title>
-  <desc id="desc">A camera lens projecting three nested fields of view on a violet rounded square.</desc>
+  <desc id="desc">A large blue iris centered on a violet rounded square.</desc>
   <rect x="74" y="86" width="876" height="874" rx="202" fill="#29166E" fill-opacity="0.48"/>
   <rect x="64" y="64" width="896" height="896" rx="210" fill="#6048E8"/>
 
-  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M217 650L390 332Q408 298 446 298H578Q616 298 634 332L807 650" stroke-opacity="0.38" stroke-width="42"/>
-    <path d="M303 664L417 424Q431 396 462 396H562Q593 396 607 424L721 664" stroke-opacity="0.68" stroke-width="42"/>
-    <path d="M389 676L448 519Q459 491 489 491H535Q565 491 576 519L635 676" stroke-width="42"/>
-  </g>
-
   <g>
-    <rect x="357" y="654" width="310" height="202" rx="84" fill="#281478" fill-opacity="0.38"/>
-    <rect x="350" y="642" width="324" height="202" rx="88" fill="#FFFFFF"/>
-    <circle cx="512" cy="742" r="87" fill="#2F8CFF"/>
-    <circle cx="512" cy="742" r="48" fill="#14257A"/>
-    <circle cx="485" cy="715" r="18" fill="#FFFFFF" fill-opacity="0.72"/>
+    <circle cx="512" cy="528" r="320" fill="#281478" fill-opacity="0.42"/>
+    <circle cx="512" cy="512" r="320" fill="#2F8CFF"/>
+    <circle cx="512" cy="512" r="176" fill="#14257A"/>
+    <circle cx="413" cy="413" r="66" fill="#FFFFFF" fill-opacity="0.76"/>
   </g>
 </svg>
