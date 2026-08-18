@@ -21,7 +21,7 @@ The reverse-engineering evidence and exact mapping are recorded in [PROTOCOL.md]
 
 ## Build and test
 
-Requires macOS 14 or later and the Swift 6.2 toolchain used by the current Xcode installation.
+Requires macOS 14 or later and Swift 6.1 or newer.
 
 ```sh
 swift test
